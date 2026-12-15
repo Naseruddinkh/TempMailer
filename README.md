@@ -155,8 +155,30 @@ Set a long, unpredictable `SESSION_SECRET` in the production environment before 
 ## License
 
 No license has been specified for this project.
-## Contact requests
 
-The Contact page submits JSON to `POST /api/contact`. No email is sent. Review submissions in `private/contact/` on the server. Each file is named after the reference shown to the visitor. Treat all submitted text as untrusted and restrict access to support staff. Delete records manually when no longer needed.
+## Admin and contact submissions
 
-Serve only `public/` as static content. Keep `private/contact/` out of deployments and public backups. The form requires persistent writable storage. On a read-only or ephemeral host, configure durable storage before accepting submissions. Update the privacy notice if storage, retention, advertising or analytics changes.
+The dashboard is at `/admin`. There is no public navigation link. The URL is public, so all submission endpoints require a separate authenticated session. The dashboard only manages contact requests. It cannot access visitors' temporary mailboxes.
+
+### First deployment on Vercel
+
+1. In the Vercel project, connect a dedicated Upstash Redis database through Marketplace / Storage. Use persistent storage without key eviction. Keep development and preview databases separate from production.
+2. In Project Settings > Environment Variables, check that the production deployment receives either `KV_REST_API_URL` and `KV_REST_API_TOKEN`, or `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. Use the read/write REST token. Keep these server-side and retain your existing mailbox settings.
+3. Generate a private setup token locally with the following command. Add its output to Vercel as `ADMIN_SETUP_TOKEN` in Production. Do not use your password or mailbox session secret for this token.
+
+   ```sh
+   node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+   ```
+
+4. Deploy and visit https://temp-mailer-six.vercel.app/admin over HTTPS. Enter the setup token, your chosen login name, birthplace answer and a unique password of at least 15 characters. Save the single-use recovery code in a password manager. Setup can create only the first account.
+5. Remove `ADMIN_SETUP_TOKEN` from Vercel after setup and redeploy. The existing account remains in Redis. Sign in, send a test from the contact form and confirm it appears. Keep the database connected across deployments.
+
+### Access and recovery
+
+Admin sessions expire after 30 minutes. Sign out on shared devices. The login, setup and reset routes share a limit of eight attempts per IP in 15 minutes. Forgot password requires the login name, birthplace answer (case and repeated spaces are ignored), recovery code and a new password. Save the replacement code after each reset. Previous sessions immediately lose access. There is no email reset or default login. If you lose the recovery code, recovery requires manual intervention by the database owner. Never flush the database to reset credentials.
+
+### Contact storage
+
+Production requires Redis. Without it the form returns an error and the admin panel stays locked. Local development without Redis still saves contact files under `private/contact/`, outside the public website. They do not appear automatically in the Redis dashboard. To import old local files once, set the target server-only Redis variables in your local ignored `.env`, verify the destination, then run `node scripts/import-contacts.js`. It skips existing IDs and leaves the original files intact. Manage those copies separately when deleting records. Never commit submissions or credentials.
+
+Run `node --test test/admin.test.js` for local route tests using simulated Redis commands. These tests do not use the live database.
