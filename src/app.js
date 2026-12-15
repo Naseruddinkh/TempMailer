@@ -15,6 +15,13 @@ app.set("trust proxy", 1);
 
 app.use(helmet());
 
+app.get("/admin", (req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.sendFile(path.join(__dirname, "admin.html"));
+});
+// Keep admin endpoints same-origin and separate from mailbox sessions.
+app.use("/api/admin", express.json({ limit: "8kb" }), require("./routes/admin.routes"));
+
 // The deployed frontend and API are same-origin, but CORS remains available
 // for local development or a separately hosted frontend.
 if (config.allowedOrigin) {

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Admin | TempMailer</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/admin.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="app-shell topbar">
+      <a class="brand" href="/"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg><span>Temp<span>Mailer</span></span></a>
+      <span>Admin</span>
+      <button id="logout" hidden>Sign out</button>
+    </div>
+  </header>
+  <main class="app-shell">
+    <p id="notice" role="status">Checking your session…</p>
+    <section id="auth" hidden>
+      <h1 id="title">Admin sign in</h1>
+      <form id="credentials" method="post" action="/api/admin/login">
+        <label hidden>Setup token<input name="token" type="password" autocomplete="off" maxlength="256"></label>
+        <label>Login name<input name="username" autocomplete="username" maxlength="64" required></label>
+        <label class="recovery" hidden>What is your birthplace?<input name="answer" type="password" autocomplete="off" maxlength="128"></label>
+        <label hidden>Recovery code<input name="code" type="password" autocomplete="off" maxlength="128"></label>
+        <label><span id="passwordLabel">Password</span><input name="password" type="password" autocomplete="current-password" maxlength="256" required></label>
+        <label hidden>Confirm password<input name="confirm" type="password" autocomplete="new-password" maxlength="256"></label>
+        <button class="primary" type="submit">Sign in</button>
+      </form>
+      <button id="switchMode">Forgot password?</button>
+    </section>
+    <section id="backup" hidden>
+      <h1>Save your recovery code</h1>
+      <p>Keep this code in a password manager. You’ll need it with your login name and birthplace to reset your password. It’s shown only once.</p>
+      <code id="secret"></code>
+      <button class="primary" id="saved">I saved it. Go to sign in</button>
+    </section>
+    <section id="dashboard" hidden>
+      <div class="line"><h1>Contact submissions</h1><button id="refresh">Refresh</button></div>
+      <div class="filters">
+        <input type="search" id="search" placeholder="Search messages or references" aria-label="Search submissions">
+        <select id="filter" aria-label="Filter by status">
+          <option value="">All statuses</option><option>Unread</option><option>Read</option><option>Resolved</option>
+        </select>
+      </div>
+      <p id="count" role="status"></p>
+      <div id="list"></div>
+      <div class="line" id="pager"><button id="previous">Previous</button><span id="page"></span><button id="next">Next</button></div>
+    </section>
+  </main>
+</body>
+</html>

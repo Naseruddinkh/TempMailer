@@ -5,6 +5,8 @@ const path = require("node:path");
 const { randomUUID } = require("node:crypto");
 
 const router = express.Router();
+const redis = require("../services/redis");
+const contacts = require("../services/contact-store");
 const directory = path.join(__dirname, "../../private/contact");
 const topics = ["Technical issue", "Privacy request", "Report abuse", "Feedback", "Other"];
 const limit = rateLimit({
@@ -32,10 +34,16 @@ router.post("/contact", limit, async (req, res) => {
   const id = randomUUID();
   const entry = { id, receivedAt: new Date().toISOString(), topic, email, message };
   try {
-    await fs.mkdir(directory, { recursive: true, mode: 0o700 });
-    await fs.writeFile(path.join(directory, id + ".json"), JSON.stringify(entry, null, 2), {
-      flag: "wx", mode: 0o600
-    });
+    if (redis.enabled) {
+      await contacts.save(entry);
+    } else if (!process.env.VERCEL && process.env.NODE_ENV !== "production") {
+      await fs.mkdir(directory, { recursive: true, mode: 0o700 });
+      await fs.writeFile(path.join(directory, id + ".json"), JSON.stringify(entry, null, 2), {
+        flag: "wx", mode: 0o600
+      });
+    } else {
+      throw new Error("Contact storage is not configured");
+    }
     res.status(201).json({ id });
   } catch (error) {
     console.error("Contact storage error", error.code);
