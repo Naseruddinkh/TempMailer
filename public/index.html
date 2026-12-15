@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#f3ecd9" />
+  <meta name="theme-color" content="#202127" />
   <meta name="description" content="TempMailer — temporary email inbox." />
   <title>TempMailer — Temporary Email</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div class="site-header">
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="#" aria-label="TempMailer home">
@@ -19,52 +20,57 @@
       </a>
       <nav class="desktop-nav" aria-label="Primary navigation">
         <a href="#how-it-works">How it works</a>
-        <a href="#faq">FAQ</a>
         <a href="#about">About</a>
       </nav>
-      <button class="btn btn-primary top-new" id="newMailboxBtn">＋ New Mailbox</button>
+      <button class="btn btn-primary top-new" id="newMailboxBtn">＋ New address</button>
       <button class="icon-btn mobile-menu" aria-label="Open menu" id="menuBtn">☰</button>
     </header>
-
-    <main>
       <section class="hero-card" aria-labelledby="heroTitle">
         <div class="hero-copy">
-          <p class="eyebrow">FAST · SIMPLE · TEMPORARY</p>
-          <h1 id="heroTitle">Your temporary email</h1>
-          <p class="hero-subtitle">Receive emails instantly. No registration. No unnecessary setup.</p>
+          <p class="eyebrow">PRIVATE · INSTANT · FREE</p>
+          <h1 id="heroTitle">Your temporary email address</h1>
+          <p class="hero-subtitle">Use it for sign-ups and keep your personal inbox to yourself.</p>
 
           <div class="email-field">
             <div class="email-value" id="emailAddress">neonpulse832@cpav3.com</div>
-            <button class="copy-btn" id="copyBtn" type="button">
-              <span aria-hidden="true">▣</span><span id="copyText">Copy</span>
-            </button>
           </div>
 
-          <div class="mailbox-status"><span class="status-dot"></span> Mailbox active</div>
-
-          <div class="hero-actions">
-            <button class="btn btn-secondary" id="refreshBtn">↻ <span>Refresh</span></button>
-            <button class="btn btn-primary" id="heroNewBtn">＋ New Mailbox</button>
-          </div>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="orb orb-one"></div><div class="orb orb-two"></div>
-          <div class="mail-illustration">
-            <div class="mail-top"></div><div class="mail-body"></div>
-          </div>
-          <p>Temporary email.<br /><strong>A more private inbox.</strong></p>
+          <div class="mailbox-status"><span class="status-dot"></span><span id="mailboxStatusText">Mailbox active</span></div>
         </div>
       </section>
+    </div>
+  </div>
 
+  <div class="app-shell">
+    <div class="mailbox-toolbar" aria-label="Mailbox actions">
+      <button class="toolbar-btn" id="copyBtn" type="button"><span aria-hidden="true">▣</span><span id="copyText">Copy address</span></button>
+      <button class="toolbar-btn" id="refreshBtn"><span aria-hidden="true">↻</span><span>Refresh</span></button>
+      <button class="toolbar-btn" id="heroNewBtn"><span aria-hidden="true">✎</span><span>Change address</span></button>
+    </div>
+    <main>
       <section class="inbox-section" aria-labelledby="inboxTitle">
         <div class="section-heading">
           <div>
             <div class="title-row"><h2 id="inboxTitle">Inbox</h2><span class="count-badge" id="messageCount">2 messages</span></div>
             <p class="section-subtitle">Messages received by your temporary address</p>
           </div>
-          <button class="text-btn" id="inboxRefreshBtn">↻ <span>Refresh</span></button>
+          <span class="inbox-live"><span class="live-dot"></span>Auto-refresh on</span>
         </div>
-        <div class="inbox-card" id="messageList"></div>
+        <div class="inbox-card">
+          <div class="inbox-columns" aria-hidden="true"><span>Sender</span><span>Subject</span><span>Received</span></div>
+          <div id="messageList"></div>
+        </div>
+      </section>
+
+      <section class="about-section" id="about" aria-labelledby="aboutTitle">
+        <p class="eyebrow">A LITTLE MORE PEACE OF MIND</p>
+        <h2 id="aboutTitle">A disposable inbox, ready when you are.</h2>
+        <p>TempMailer gives you a temporary address for one-off sign-ups, downloads, and other moments when you would rather not share your personal email. Keep this page open to receive messages and check your inbox here.</p>
+        <div class="benefit-grid" id="how-it-works">
+          <article class="benefit-card"><span class="benefit-icon">✦</span><h3>No account needed</h3><p>Create an address and start receiving mail without a lengthy sign-up.</p></article>
+          <article class="benefit-card"><span class="benefit-icon">↻</span><h3>Updates automatically</h3><p>Your inbox checks for new messages while this page is open.</p></article>
+          <article class="benefit-card"><span class="benefit-icon">⌁</span><h3>Easy to start fresh</h3><p>Change your address whenever you want to use a new inbox.</p></article>
+        </div>
       </section>
     </main>
 

@@ -57,11 +57,17 @@ function formatFullDate(timestamp) {
 
 function setMailboxUI(mailbox) {
   activeMailbox = mailbox || null;
+  const statusText = document.getElementById("mailboxStatusText");
+  const statusDot = document.querySelector(".status-dot");
 
   if (mailbox) {
     emailAddress.textContent = mailbox.email;
+    statusText.textContent = "Mailbox active";
+    statusDot.classList.remove("inactive");
   } else {
     emailAddress.textContent = "No active mailbox";
+    statusText.textContent = "Create a mailbox to get started";
+    statusDot.classList.add("inactive");
   }
 }
 
@@ -81,10 +87,12 @@ function renderMessages() {
 
   messageList.innerHTML = messages.map((message, index) => `
     <button class="message-row" type="button" data-message-id="${escapeHtml(message.id)}">
-      <span class="unread-dot" aria-hidden="true"></span>
-      <span class="avatar ${index % 2 ? "alt" : ""}" aria-hidden="true">${escapeHtml((message.from || "?").trim().charAt(0).toUpperCase())}</span>
-      <span class="message-main">
+      <span class="message-sender">
+        <span class="unread-dot" aria-hidden="true"></span>
+        <span class="avatar ${index % 2 ? "alt" : ""}" aria-hidden="true">${escapeHtml((message.from || "?").trim().charAt(0).toUpperCase())}</span>
         <span class="sender">${escapeHtml(message.from || "Unknown sender")}</span>
+      </span>
+      <span class="message-copy">
         <span class="subject">${escapeHtml(message.subject || "(No subject)")}</span>
         <span class="preview">${escapeHtml(message.preview || "")}</span>
       </span>
@@ -412,7 +420,6 @@ drawerContent.addEventListener("click", (event) => {
 
 document.getElementById("copyBtn").addEventListener("click", copyEmail);
 document.getElementById("refreshBtn").addEventListener("click", refreshInbox);
-document.getElementById("inboxRefreshBtn").addEventListener("click", refreshInbox);
 document.getElementById("newMailboxBtn").addEventListener("click", openModal);
 document.getElementById("heroNewBtn").addEventListener("click", openModal);
 document.getElementById("cancelModal").addEventListener("click", closeModal);
