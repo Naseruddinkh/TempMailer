@@ -12,6 +12,9 @@ const modalBackdrop = document.getElementById("modalBackdrop");
 const toast = document.getElementById("toast");
 const confirmNewBtn = document.getElementById("confirmNew");
 
+const page = document.getElementById("page");
+let readerTrigger;
+let readerVersion = 0;
 let messages = [];
 let activeMailbox = null;
 let activeMessage = null;
@@ -58,17 +61,24 @@ function formatFullDate(timestamp) {
 function setMailboxUI(mailbox) {
   activeMailbox = mailbox || null;
   const statusText = document.getElementById("mailboxStatusText");
-  const statusDot = document.querySelector(".status-dot");
 
+  document.querySelector(".inbox-live").hidden = !mailbox;
   if (mailbox) {
     emailAddress.textContent = mailbox.email;
-    statusText.textContent = "Mailbox active";
-    statusDot.classList.remove("inactive");
+    statusText.textContent = "";
   } else {
     emailAddress.textContent = "No active mailbox";
     statusText.textContent = "Create a mailbox to get started";
-    statusDot.classList.add("inactive");
   }
+}
+
+function inboxSenderName(from) {
+  const sender = String(from || "").trim();
+  const name = sender.split("<", 1)[0].trim().replace(/^"(.*)"$/, "$1").trim();
+  if (name && !name.includes("@")) return name;
+
+  // Some senders provide only an address. Show just its username.
+  return sender.match(/([^<>\s"@]+)@/)?.[1] || "Unknown sender";
 }
 
 function renderMessages() {
@@ -78,19 +88,20 @@ function renderMessages() {
   if (!count) {
     messageList.innerHTML = `
       <div class="empty-state">
-        <div class="empty-icon">📭</div>
+        <div class="empty-icon"><svg aria-hidden="true"><use href="#mail"/></svg></div>
         <strong>Your inbox is empty</strong>
-        <span>Waiting for incoming messages...</span>
+        <span>${activeMailbox ? "Waiting for incoming messages…" : "Create an address to receive messages."}</span>
       </div>`;
     return;
   }
 
-  messageList.innerHTML = messages.map((message, index) => `
+  messageList.innerHTML = messages.map((message, index) => {
+    const sender = inboxSenderName(message.from);
+    return `
     <button class="message-row" type="button" data-message-id="${escapeHtml(message.id)}">
       <span class="message-sender">
-        <span class="unread-dot" aria-hidden="true"></span>
-        <span class="avatar ${index % 2 ? "alt" : ""}" aria-hidden="true">${escapeHtml((message.from || "?").trim().charAt(0).toUpperCase())}</span>
-        <span class="sender">${escapeHtml(message.from || "Unknown sender")}</span>
+        <span class="avatar ${index % 2 ? "alt" : ""}" aria-hidden="true">${escapeHtml(sender.charAt(0).toUpperCase())}</span>
+        <span class="sender">${escapeHtml(sender)}</span>
       </span>
       <span class="message-copy">
         <span class="subject">${escapeHtml(message.subject || "(No subject)")}</span>
@@ -98,10 +109,11 @@ function renderMessages() {
       </span>
       <span class="message-meta">
         <span>${escapeHtml(formatTimestamp(message.timestamp))}</span>
-        ${message.attachmentsCount ? `<span class="attachments">⌕ ${escapeHtml(message.attachmentsCount)}</span>` : ""}
+        ${message.attachmentsCount ? `<span class="attachments"><svg aria-hidden="true"><use href="#clip"/></svg> ${escapeHtml(message.attachmentsCount)}</span>` : ""}
       </span>
     </button>
-  `).join("");
+    `;
+  }).join("");
 }
 
 async function apiFetch(path, options = {}) {
@@ -152,6 +164,7 @@ async function loadSession({ loadInbox = true, showError = true } = {}) {
 
     return data;
   } catch (error) {
+    if (!activeMailbox) setMailboxUI(null);
     console.error("Session error:", error);
     if (showError) showToast("Could not connect to TempMailer backend");
     return null;
@@ -167,6 +180,7 @@ async function loadInboxMessages({ showError = true } = {}) {
     const data = await apiFetch("/mailbox/messages");
     messages = Array.isArray(data) ? data : [];
     renderMessages();
+    return true;
   } catch (error) {
     console.error("Inbox error:", error);
 
@@ -186,8 +200,7 @@ async function refreshInbox() {
     return;
   }
 
-  await loadInboxMessages();
-  showToast("Inbox refreshed");
+  if (await loadInboxMessages()) showToast("Inbox refreshed");
 }
 
 async function createMailbox() {
@@ -213,25 +226,43 @@ async function createMailbox() {
       : "Could not create a mailbox");
   } finally {
     confirmNewBtn.disabled = false;
-    confirmNewBtn.textContent = "Create New";
+    confirmNewBtn.textContent = "Create new";
   }
 }
 
 async function openMessage(id) {
   if (!activeMailbox) return;
+  clearPreviews();
 
-  drawerContent.innerHTML = `<div class="empty-state"><div class="empty-icon">✉</div><strong>Loading message...</strong></div>`;
+  const version = ++readerVersion;
+  readerTrigger = id;
+  drawerContent.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg aria-hidden="true"><use href="#mail"/></svg></div><strong>Loading message...</strong></div>`;
   drawer.classList.add("open");
   drawerBackdrop.classList.add("open");
   drawer.setAttribute("aria-hidden", "false");
-  document.body.style.overflow = "hidden";
+  page.inert = true;
+  drawer.scrollTop = 0;
+  document.getElementById("backBtn").focus();
 
   try {
     const message = await apiFetch(`/messages/${encodeURIComponent(id)}`);
+    if (version !== readerVersion) return;
     activeMessage = message;
 
     const text = message.text || "";
     const html = message.html || "";
+    // Contain fixed-width email templates inside the sandboxed reader.
+    const readerStyles = `<style>
+      body { margin: 0; overflow-wrap: anywhere; }
+      body, p, td, li { font-size: max(16px, 1em); }
+      img, video, table, div { max-width: 100% !important; }
+      img, video { height: auto !important; }
+      pre { white-space: pre-wrap; }
+      @media (max-width: 640px) {
+        table { width: 100% !important; table-layout: fixed; }
+        body, p, td, li { font-size: 16px !important; }
+      }
+    </style>`;
 
     drawerContent.innerHTML = `
       <h2 class="drawer-subject" id="drawerSubject">${escapeHtml(message.subject || "(No subject)")}</h2>
@@ -245,7 +276,7 @@ async function openMessage(id) {
             class="email-html-frame"
             title="Email content"
             sandbox=""
-            srcdoc="${escapeHtml(html)}">
+            srcdoc="${escapeHtml(html + readerStyles)}">
           </iframe>` : `<pre class="email-text">${escapeHtml(text)}</pre>`}
       </div>
       <div id="attachmentsContainer"></div>
@@ -255,10 +286,11 @@ async function openMessage(id) {
       await loadAttachments(message.id);
     }
   } catch (error) {
+    if (version !== readerVersion) return;
     console.error("Message error:", error);
     drawerContent.innerHTML = `
       <div class="empty-state">
-        <div class="empty-icon">⚠</div>
+        <div class="empty-icon"><svg aria-hidden="true"><use href="#mail"/></svg></div>
         <strong>Could not load this message</strong>
         <span>${escapeHtml(error.message)}</span>
       </div>`;
@@ -277,18 +309,39 @@ async function loadAttachments(messageId) {
     container.innerHTML = `
       <h3 class="attach-title">Attachments (${attachments.length})</h3>
       <div class="attachment-grid">
-        ${attachments.map((attachment) => `
+        ${attachments.map((attachment, index) => `
           <div class="attachment">
-            <div class="attachment-thumb">▧</div>
+            <div class="attachment-thumb"><svg aria-hidden="true"><use href="#clip"/></svg></div>
             <div>
               <div class="attachment-name">${escapeHtml(attachment.filename)}</div>
               <div class="attachment-size">${formatBytes(attachment.size)}</div>
             </div>
-            <button class="download-btn" type="button" data-attachment-id="${escapeHtml(attachment.id)}" aria-label="Download ${escapeHtml(attachment.filename)}">↓</button>
+            <div class="attachment-actions">
+              ${previewType(attachment)?.startsWith("image/") ? `
+                <button class="view-image" type="button" data-index="${index}">View image</button>` : ""}
+              <button class="download-btn" type="button" data-attachment-id="${escapeHtml(attachment.id)}" aria-label="Download ${escapeHtml(attachment.filename)}"><svg aria-hidden="true"><use href="#download"/></svg></button>
+            </div>
+            ${previewType(attachment) === "text/plain" ? `
+              <details class="attachment-preview" data-index="${index}">
+                <summary>Preview text</summary>
+                <div role="status"></div>
+              </details>` : ""}
           </div>
         `).join("")}
       </div>
     `;
+    for (const button of container.querySelectorAll(".view-image")) {
+      button.addEventListener("click", () => {
+        const attachment = attachments[button.dataset.index];
+        document.getElementById("imageName").textContent = attachment.filename;
+        imageViewer.showModal();
+        updatePreview(imageViewer, messageId, attachment);
+      });
+    }
+    for (const details of container.querySelectorAll(".attachment-preview")) {
+      const attachment = attachments[details.dataset.index];
+      details.addEventListener("toggle", () => updatePreview(details, messageId, attachment));
+    }
   } catch (error) {
     console.error("Attachment error:", error);
     container.innerHTML = `<p class="section-subtitle">Attachments could not be loaded.</p>`;
@@ -303,17 +356,126 @@ function formatBytes(bytes) {
   return `${(value / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+function previewType({ contentType, filename }) {
+  const type = (contentType || "").split(";")[0].trim().toLowerCase();
+  if (/^(image\/(png|jpeg|gif|webp|avif|bmp)|text\/plain)$/.test(type)) return type;
+  const extension = /\.(png|jpe?g|gif|webp|avif|bmp|txt)$/i.exec(filename)?.[1].toLowerCase();
+  if (!extension) return null;
+  if (extension === "txt") return "text/plain";
+  return "image/" + (extension === "jpg" ? "jpeg" : extension);
+}
+
+async function fetchAttachment(messageId, attachmentId, signal) {
+  const response = await fetch(
+    `${API_BASE}/messages/${encodeURIComponent(messageId)}/attachments/${encodeURIComponent(attachmentId)}`,
+    { credentials: "include", signal }
+  );
+  if (!response.ok) throw new Error(`Attachment request failed (${response.status})`);
+  return response;
+}
+
+const previewRequests = new Map();
+const imageViewer = document.getElementById("imageViewer");
+const imageStage = document.getElementById("imageStage");
+const imageDownload = document.getElementById("imageDownload");
+const zoomControls = document.getElementById("zoomControls");
+let zoom = 1;
+
+function setZoom(next) {
+  const factor = next / zoom;
+  const x = (imageStage.scrollLeft + imageStage.clientWidth / 2) * factor;
+  const y = (imageStage.scrollTop + imageStage.clientHeight / 2) * factor;
+  zoom = next;
+  imageStage.style.setProperty("--zoom", zoom * 100 + "%");
+  imageStage.scrollLeft = x - imageStage.clientWidth / 2;
+  imageStage.scrollTop = y - imageStage.clientHeight / 2;
+  document.getElementById("zoomReset").textContent = zoom * 100 + "%";
+  document.getElementById("zoomOut").disabled = zoom <= 1;
+  document.getElementById("zoomIn").disabled = zoom >= 4;
+}
+
+document.getElementById("zoomIn").onclick = () => setZoom(zoom + 0.5);
+document.getElementById("zoomOut").onclick = () => setZoom(zoom - 0.5);
+document.getElementById("zoomReset").onclick = () => setZoom(1);
+document.getElementById("closeViewer").onclick = () => imageViewer.close();
+imageViewer.addEventListener("close", () => {
+  previewRequests.get(imageViewer)?.abort();
+  imageStage.replaceChildren();
+  zoomControls.hidden = true;
+  if (imageDownload.hasAttribute("href")) URL.revokeObjectURL(imageDownload.href);
+  imageDownload.removeAttribute("href");
+  imageDownload.hidden = true;
+});
+
+function clearPreviews() {
+  if (imageViewer.open) imageViewer.close();
+  for (const controller of previewRequests.values()) controller.abort();
+  previewRequests.clear();
+  drawerContent.replaceChildren();
+}
+
+async function updatePreview(panel, messageId, attachment) {
+  previewRequests.get(panel)?.abort();
+  const output = panel.querySelector('[role="status"]');
+  output.replaceChildren();
+  if (!panel.open || !panel.isConnected) return;
+
+  const type = previewType(attachment);
+  const limit = type === "text/plain" ? 512 * 1024 : 15 * 1024 * 1024;
+  const tooLarge = "This file is too large to preview. Download it to view it.";
+  if (attachment.size > limit) {
+    output.textContent = tooLarge;
+    return;
+  }
+  const controller = new AbortController();
+  previewRequests.set(panel, controller);
+  output.textContent = panel === imageViewer ? "Loading Image..." : "Loading preview…";
+  try {
+    const response = await fetchAttachment(messageId, attachment.id, controller.signal);
+    const blob = await response.blob();
+    if (controller.signal.aborted) return;
+    if (blob.size > limit) {
+      output.textContent = tooLarge;
+      return;
+    }
+    if (type === "text/plain") {
+      const text = await blob.text();
+      if (!controller.signal.aborted) output.textContent = text || "Empty file";
+      return;
+    }
+    // The download endpoint returns generic binary data. Use a typed data URL
+    // for the image element, which also works with the site's image policy.
+    const source = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reader.onabort = reject;
+      controller.signal.addEventListener("abort", () => reader.abort(), { once: true });
+      reader.readAsDataURL(blob.slice(0, blob.size, type));
+    });
+    if (controller.signal.aborted) return;
+    const image = new Image();
+    image.alt = attachment.filename;
+    image.src = source;
+    await image.decode();
+    if (controller.signal.aborted || !panel.open) return;
+    imageDownload.href = URL.createObjectURL(blob);
+    imageDownload.download = attachment.filename;
+    imageDownload.hidden = false;
+    zoomControls.hidden = false;
+    output.replaceChildren(image);
+    setZoom(1);
+  } catch {
+    if (!controller.signal.aborted) {
+      output.textContent = "Preview unavailable. Try downloading the file.";
+    }
+  } finally {
+    if (previewRequests.get(panel) === controller) previewRequests.delete(panel);
+  }
+}
+
 async function downloadAttachment(messageId, attachmentId) {
   try {
-    const response = await fetch(
-      `${API_BASE}/messages/${encodeURIComponent(messageId)}/attachments/${encodeURIComponent(attachmentId)}`,
-      { credentials: "include" }
-    );
-
-    if (!response.ok) {
-      throw new Error(`Download failed (${response.status})`);
-    }
-
+    const response = await fetchAttachment(messageId, attachmentId);
     const blob = await response.blob();
     const disposition = response.headers.get("Content-Disposition") || "";
     const match = disposition.match(/filename="([^"]+)"/i);
@@ -356,11 +518,15 @@ async function deleteActiveMessage() {
 }
 
 function closeMessage() {
+  clearPreviews();
   activeMessage = null;
+  readerVersion++;
   drawer.classList.remove("open");
   drawerBackdrop.classList.remove("open");
   drawer.setAttribute("aria-hidden", "true");
-  document.body.style.overflow = "";
+  page.inert = false;
+  const row = Array.from(messageList.children).find(item => item.dataset.messageId === readerTrigger);
+  (row || document.getElementById("refreshBtn")).focus();
 }
 
 function showToast(message) {
@@ -371,15 +537,22 @@ function showToast(message) {
 }
 
 function openModal() {
+  document.getElementById("modalDescription").textContent = activeMailbox
+    ? "This will replace your current mailbox. You will lose access to its messages."
+    : "Create a temporary inbox to start receiving messages.";
+  page.inert = true;
   modal.classList.add("open");
   modalBackdrop.classList.add("open");
   modal.setAttribute("aria-hidden", "false");
+  document.getElementById("cancelModal").focus();
 }
 
 function closeModal() {
   modal.classList.remove("open");
   modalBackdrop.classList.remove("open");
   modal.setAttribute("aria-hidden", "true");
+  page.inert = false;
+  document.getElementById("newMailboxBtn").focus();
 }
 
 async function copyEmail() {
@@ -421,19 +594,18 @@ drawerContent.addEventListener("click", (event) => {
 document.getElementById("copyBtn").addEventListener("click", copyEmail);
 document.getElementById("refreshBtn").addEventListener("click", refreshInbox);
 document.getElementById("newMailboxBtn").addEventListener("click", openModal);
-document.getElementById("heroNewBtn").addEventListener("click", openModal);
 document.getElementById("cancelModal").addEventListener("click", closeModal);
 document.getElementById("confirmNew").addEventListener("click", createMailbox);
 document.getElementById("backBtn").addEventListener("click", closeMessage);
 document.getElementById("deleteBtn").addEventListener("click", deleteActiveMessage);
 drawerBackdrop.addEventListener("click", closeMessage);
 modalBackdrop.addEventListener("click", closeModal);
-document.getElementById("menuBtn").addEventListener("click", () => showToast("Navigation coming soon"));
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
-    closeMessage();
-    closeModal();
+    if (imageViewer.open) return;
+    if (drawer.classList.contains("open")) closeMessage();
+    if (modal.classList.contains("open")) closeModal();
   }
 });
 

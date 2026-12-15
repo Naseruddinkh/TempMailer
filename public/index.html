@@ -1,102 +1,99 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#202127" />
-  <meta name="description" content="TempMailer — temporary email inbox." />
-  <title>TempMailer — Temporary Email</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b30">
+  <meta name="description" content="Receive messages in a temporary inbox without sharing your personal email.">
+  <title>TempMailer - Temporary Email</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
 </head>
 <body>
-  <div class="site-header">
-  <div class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="TempMailer home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" fill="none"><rect x="3" y="6" width="26" height="20" rx="5" fill="currentColor" opacity=".14"/><path d="M5.5 9.5 16 18l10.5-8.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 23 13 16.8M26.5 23 19 16.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        </span>
-        <span>Temp<span>Mailer</span></span>
-      </a>
-      <nav class="desktop-nav" aria-label="Primary navigation">
-        <a href="#how-it-works">How it works</a>
-        <a href="#about">About</a>
-      </nav>
-      <button class="btn btn-primary top-new" id="newMailboxBtn">＋ New address</button>
-      <button class="icon-btn mobile-menu" aria-label="Open menu" id="menuBtn">☰</button>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M21 4v6h-6M3 20v-6h6M21 10A9 9 0 0 0 4 8m-1 6a9 9 0 0 0 17 2"/></symbol>
+    <symbol id="clip" viewBox="0 0 24 24"><path d="m21 11-9 9a6 6 0 0 1-8.5-8.5L12 3a4 4 0 0 1 5.7 5.7L9 17.4a2 2 0 0 1-2.8-2.8L14 7"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+  </svg>
+  <div id="page">
+    <header class="site-header">
+      <div class="app-shell">
+        <div class="topbar">
+          <a class="brand" href="#" aria-label="TempMailer home">
+            <svg aria-hidden="true"><use href="#mail"/></svg><span>Temp<span>Mailer</span></span>
+          </a>
+          <nav aria-label="Primary">
+            <a href="#how-it-works">How it works</a>
+            <a href="#about">About</a>
+          </nav>
+        </div>
+        <div class="hero">
+          <h1>Your temporary email address</h1>
+          <p>Use it for sign-ups and keep your personal inbox private.</p>
+          <div class="actions">
+            <div class="email-field">
+              <svg aria-hidden="true"><use href="#mail"/></svg>
+              <span id="emailAddress">Checking mailbox…</span>
+              <button id="copyBtn" aria-label="Copy address"><svg aria-hidden="true"><use href="#copy"/></svg><span id="copyText">Copy</span></button>
+            </div>
+            <button id="newMailboxBtn" aria-label="New address"><svg aria-hidden="true"><use href="#plus"/></svg><span>New<span class="address-label"> address</span></span></button>
+          </div>
+          <div class="status" role="status" id="mailboxStatusText"></div>
+        </div>
+      </div>
     </header>
-      <section class="hero-card" aria-labelledby="heroTitle">
-        <div class="hero-copy">
-          <p class="eyebrow">PRIVATE · INSTANT · FREE</p>
-          <h1 id="heroTitle">Your temporary email address</h1>
-          <p class="hero-subtitle">Use it for sign-ups and keep your personal inbox to yourself.</p>
-
-          <div class="email-field">
-            <div class="email-value" id="emailAddress">neonpulse832@cpav3.com</div>
-          </div>
-
-          <div class="mailbox-status"><span class="status-dot"></span><span id="mailboxStatusText">Mailbox active</span></div>
-        </div>
-      </section>
-    </div>
-  </div>
-
-  <div class="app-shell">
-    <div class="mailbox-toolbar" aria-label="Mailbox actions">
-      <button class="toolbar-btn" id="copyBtn" type="button"><span aria-hidden="true">▣</span><span id="copyText">Copy address</span></button>
-      <button class="toolbar-btn" id="refreshBtn"><span aria-hidden="true">↻</span><span>Refresh</span></button>
-      <button class="toolbar-btn" id="heroNewBtn"><span aria-hidden="true">✎</span><span>Change address</span></button>
-    </div>
-    <main>
-      <section class="inbox-section" aria-labelledby="inboxTitle">
+    <main class="app-shell">
+      <section class="inbox-card" aria-labelledby="inboxTitle">
         <div class="section-heading">
-          <div>
-            <div class="title-row"><h2 id="inboxTitle">Inbox</h2><span class="count-badge" id="messageCount">2 messages</span></div>
-            <p class="section-subtitle">Messages received by your temporary address</p>
-          </div>
-          <span class="inbox-live"><span class="live-dot"></span>Auto-refresh on</span>
+          <div class="title-row"><h2 id="inboxTitle">Inbox</h2><span id="messageCount">0 messages</span></div>
+          <span class="inbox-live" hidden>Auto-refresh on</span>
+          <button id="refreshBtn"><svg aria-hidden="true"><use href="#refresh"/></svg>Refresh</button>
         </div>
-        <div class="inbox-card">
-          <div class="inbox-columns" aria-hidden="true"><span>Sender</span><span>Subject</span><span>Received</span></div>
-          <div id="messageList"></div>
-        </div>
+        <div class="inbox-columns" aria-hidden="true"><span>Sender</span><span>Subject</span><span>Received</span></div>
+        <div id="messageList"></div>
       </section>
-
-      <section class="about-section" id="about" aria-labelledby="aboutTitle">
-        <p class="eyebrow">A LITTLE MORE PEACE OF MIND</p>
-        <h2 id="aboutTitle">A disposable inbox, ready when you are.</h2>
-        <p>TempMailer gives you a temporary address for one-off sign-ups, downloads, and other moments when you would rather not share your personal email. Keep this page open to receive messages and check your inbox here.</p>
-        <div class="benefit-grid" id="how-it-works">
-          <article class="benefit-card"><span class="benefit-icon">✦</span><h3>No account needed</h3><p>Create an address and start receiving mail without a lengthy sign-up.</p></article>
-          <article class="benefit-card"><span class="benefit-icon">↻</span><h3>Updates automatically</h3><p>Your inbox checks for new messages while this page is open.</p></article>
-          <article class="benefit-card"><span class="benefit-icon">⌁</span><h3>Easy to start fresh</h3><p>Change your address whenever you want to use a new inbox.</p></article>
+      <section id="about" aria-labelledby="how-it-works">
+        <h2 id="how-it-works">How TempMailer works</h2>
+        <div class="benefit-grid">
+          <article><svg aria-hidden="true"><use href="#plus"/></svg><h3>Create an address</h3><p>Choose New address to get a temporary inbox. No account required.</p></article>
+          <article><svg aria-hidden="true"><use href="#copy"/></svg><h3>Copy and use it</h3><p>Paste your address into a sign-up form to keep your personal email private.</p></article>
+          <article><svg aria-hidden="true"><use href="#refresh"/></svg><h3>Receive messages</h3><p>Keep this page open. Your inbox checks for new messages every 10 seconds.</p></article>
         </div>
       </section>
     </main>
-
-    <footer>
-      <strong>TempMailer</strong><span>•</span><span>Temporary email</span><span>•</span><span>No registration</span>
-    </footer>
+    <footer class="app-shell">TempMailer &middot; Temporary email without registration</footer>
   </div>
-
-  <div class="drawer-backdrop" id="drawerBackdrop"></div>
-  <aside class="email-drawer" id="emailDrawer" aria-hidden="true" aria-labelledby="drawerSubject">
+  <div class="backdrop" id="drawerBackdrop"></div>
+  <aside id="emailDrawer" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Email reader">
     <div class="drawer-header">
-      <button class="text-btn" id="backBtn">← <span>Back to Inbox</span></button>
-      <button class="delete-btn" id="deleteBtn">⌫ Delete</button>
+      <button id="backBtn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Back to inbox</button>
+      <button id="deleteBtn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>Delete</button>
     </div>
-    <div class="drawer-content" id="drawerContent"></div>
+    <div id="drawerContent"></div>
   </aside>
-
-  <div class="modal-backdrop" id="modalBackdrop"></div>
-  <div class="modal" id="newMailboxModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
-    <div class="modal-icon">＋</div>
-    <h3 id="modalTitle">Create new mailbox?</h3>
-    <p>Your current mailbox will be replaced with a new temporary address.</p>
-    <div class="modal-actions"><button class="btn btn-secondary" id="cancelModal">Cancel</button><button class="btn btn-primary" id="confirmNew">Create New</button></div>
+  <div class="backdrop" id="modalBackdrop"></div>
+  <div id="newMailboxModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDescription" aria-hidden="true">
+    <svg aria-hidden="true"><use href="#mail"/></svg>
+    <h2 id="modalTitle">Create a new address?</h2>
+    <p id="modalDescription"></p>
+    <div class="modal-actions"><button id="cancelModal">Cancel</button><button id="confirmNew">Create new</button></div>
   </div>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js" defer></script>
+  <dialog id="imageViewer" aria-labelledby="imageName">
+    <div class="viewer-bar">
+      <strong id="imageName"></strong>
+      <a id="imageDownload" download hidden><svg aria-hidden="true"><use href="#download"/></svg>Download</a>
+      <button id="closeViewer" aria-label="Close image" autofocus>&times;</button>
+    </div>
+    <div id="imageStage" role="status" tabindex="0"></div>
+    <div class="viewer-bar" id="zoomControls" hidden>
+      <button id="zoomOut" aria-label="Zoom out">&minus;</button>
+      <button id="zoomReset" aria-label="Reset zoom">100%</button>
+      <button id="zoomIn" aria-label="Zoom in">+</button>
+    </div>
+  </dialog>
+  <div id="toast" role="status"></div>
 </body>
 </html>
