@@ -67,6 +67,7 @@ app.get("/api/health", (req, res) => {
   res.json(body);
 });
 
+app.use("/api", require("./routes/contact.routes"));
 app.use("/api", emailRoutes);
 
 // Serve the postal-theme frontend from Vercel/Express.

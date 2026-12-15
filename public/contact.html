@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b30">
+  <meta name="description" content="Report a problem, ask a privacy question or share feedback with TempMailer.">
+  <title>Contact us | TempMailer</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="contact.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="app-shell">
+      <div class="topbar">
+        <a class="brand" href="index.html" aria-label="TempMailer home">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
+          <span>Temp<span>Mailer</span></span>
+        </a>
+        <nav aria-label="Primary"><a href="index.html">Inbox</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a></nav>
+      </div>
+      <div class="info-heading">
+        <h1>Contact us</h1>
+        <p>Report a problem, ask a privacy question or share feedback with TempMailer.</p>
+      </div>
+    </div>
+  </header>
+  <main class="app-shell info-page">
+    <article>
+      <form id="contactForm" action="/api/contact" method="post">
+        <label for="topic">What can we help with?</label>
+        <select id="topic" name="topic" required>
+          <option value="">Choose a topic</option>
+          <option>Technical issue</option>
+          <option>Privacy request</option>
+          <option>Report abuse</option>
+          <option>Feedback</option>
+          <option>Other</option>
+        </select>
+        <label for="email">Reply email (optional)</label>
+        <input id="email" type="email" name="email" maxlength="254" autocomplete="email" aria-describedby="replyHint">
+        <p id="replyHint">For a reply, use an address you can still access after your temporary inbox expires.</p>
+        <label for="message">Message</label>
+        <textarea id="message" name="message" rows="6" required maxlength="3000" aria-describedby="messageHint"></textarea>
+        <p id="messageHint">Up to 3,000 characters. Leave out passwords, verification codes and private email contents.</p>
+        <p>We save your message and contact details to handle your request. <a href="privacy-policy.html">Read our Privacy Policy</a></p>
+        <button type="submit">Send message</button>
+        <p id="contactStatus" role="status"></p>
+        <noscript>Please enable JavaScript to send this form.</noscript>
+      </form>
+      <div class="info-links">
+        <a href="index.html">Back to inbox</a>
+        <a href="faq.html">Browse FAQs</a>
+      </div>
+    </article>
+  </main>
+  <footer class="app-shell site-footer">
+      <strong>TempMailer</strong>
+      <nav aria-label="Footer">
+        <a href="about.html">About</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="terms.html">Terms</a>
+        <a href="faq.html">FAQ</a>
+        <a href="contact.html" aria-current="page">Contact</a>
+      </nav>
+    </footer>
+</body>
+</html>

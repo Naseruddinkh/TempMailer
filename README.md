@@ -155,3 +155,8 @@ Set a long, unpredictable `SESSION_SECRET` in the production environment before 
 ## License
 
 No license has been specified for this project.
+## Contact requests
+
+The Contact page submits JSON to `POST /api/contact`. No email is sent. Review submissions in `private/contact/` on the server. Each file is named after the reference shown to the visitor. Treat all submitted text as untrusted and restrict access to support staff. Delete records manually when no longer needed.
+
+Serve only `public/` as static content. Keep `private/contact/` out of deployments and public backups. The form requires persistent writable storage. On a read-only or ephemeral host, configure durable storage before accepting submissions. Update the privacy notice if storage, retention, advertising or analytics changes.

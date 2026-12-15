@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b30">
+  <meta name="description" content="How TempMailer handles your temporary address, incoming email and support requests.">
+  <title>Privacy Policy | TempMailer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="app-shell">
+      <div class="topbar">
+        <a class="brand" href="index.html" aria-label="TempMailer home">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
+          <span>Temp<span>Mailer</span></span>
+        </a>
+        <nav aria-label="Primary"><a href="index.html">Inbox</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a></nav>
+      </div>
+      <div class="info-heading">
+        <h1>Privacy Policy</h1>
+        <p>How TempMailer handles your temporary address, incoming email and support requests.</p>
+      </div>
+    </div>
+  </header>
+  <main class="app-shell info-page">
+    <article>
+      <p class="revision">Last updated <time datetime="2026-12-15">15 December 2026</time></p>
+      <section>
+        <h2>Your browser session</h2>
+        <p>You can create an inbox without registering or entering your personal email. TempMailer stores a mailbox ID, temporary address, domain and creation time in a signed browser cookie called <code>tempmailer.sid</code>. A companion signature helps the server verify it. The cookie is HTTP-only, so page scripts cannot read it directly.</p>
+        <p>The session lasts up to two hours from creation. Clearing site cookies or replacing the address can end your access sooner. Anyone using the same browser profile during an active session may be able to read the inbox.</p>
+      </section>
+      <section>
+        <h2>How messages reach you</h2>
+        <p>TempMailer uses the Privatix temporary mail service through RapidAPI. The mail provider receives incoming email for its domains. To look up your inbox, our server sends a hash derived from the temporary address. It uses message identifiers to request individual messages, attachments or deletion.</p>
+        <p>The server processes sender details, subjects, timestamps, previews, message bodies and attachments to display them in your browser. To list or retrieve attachments, it may process the complete original email. The application does not maintain its own permanent mailbox archive.</p>
+      </section>
+      <section>
+        <h2>Expiration and deletion</h2>
+        <p>Choosing <strong>Delete</strong> requests removal of that message from the mail provider. Choosing <strong>New address</strong> replaces your session mailbox. Session expiration and address changes do not guarantee deletion of messages from the provider’s systems. The provider controls its own retention periods. Files you download remain on your device until you remove them.</p>
+      </section>
+      <section>
+        <h2>Site requests and logs</h2>
+        <p>Our server processes your IP address to limit repeated requests. Error logs may include a request URL, message identifier, status code or error details. Hosting and API providers may also process technical data under their own policies. The current site does not include third-party advertising or analytics scripts.</p>
+      </section>
+      <section>
+        <h2>Contact form</h2>
+        <p>When you submit the form, we save your selected topic, message, optional reply email, submission time and reference number on the server. We use these details to review your request and respond if you provide an address. Submissions are kept separately from inboxes and remain until manually removed. Please leave out passwords, verification codes and private email contents.</p>
+      </section>
+      <section>
+        <h2>Your choices and requests</h2>
+        <p>You can clear cookies in your browser, delete individual messages while your inbox is available, or stop using the service. To ask about access, correction or deletion of contact records, choose <strong>Privacy request</strong> on the contact form. Include an existing reference number if available. We may need to verify your request.</p>
+        <p>We will post changes to this policy here and update the date above.</p>
+      </section>
+      <div class="info-links">
+        <a href="index.html">Back to inbox</a>
+        <a href="contact.html">Contact us</a>
+      </div>
+    </article>
+  </main>
+  <footer class="app-shell site-footer">
+      <strong>TempMailer</strong>
+      <nav aria-label="Footer">
+        <a href="about.html">About</a>
+        <a href="privacy-policy.html" aria-current="page">Privacy Policy</a>
+        <a href="terms.html">Terms</a>
+        <a href="faq.html">FAQ</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </footer>
+</body>
+</html>

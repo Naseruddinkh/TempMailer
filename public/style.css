@@ -314,3 +314,54 @@ dd { margin: 0; }
   .title-row { display: grid; gap: .2rem; }
   #messageCount { padding: 0; background: none; }
 }
+
+/* Information pages and shared footer */
+.site-footer strong { color: var(--ink); font-size: 1.2rem; }
+.site-footer nav, .info-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .25rem 1.4rem;
+  margin-top: .75rem;
+  color: var(--muted);
+}
+.site-footer a:hover, .site-footer [aria-current], .info-page a { color: var(--teal); text-decoration: underline; text-underline-offset: .2em; }
+.info-heading { max-width: 46rem; margin: auto; padding: 2.5rem 0 4.5rem; text-align: center; }
+.info-heading p { color: #d7e2ef; margin-top: 1rem; font-size: 1.125rem; }
+.info-page { position: relative; margin: -2rem auto 3rem; }
+.info-page article {
+  max-width: 50rem;
+  padding: clamp(1rem, 4vw, 3rem);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: white;
+  box-shadow: 0 10px 32px #182f500a;
+}
+.info-page h2 { font-size: 1.4rem; margin-bottom: .7rem; }
+.info-page p { line-height: 1.75; color: #374960; }
+.info-page p + p { margin-top: .8rem; }
+.info-page .revision { color: var(--teal); font-weight: 600; margin-bottom: 1.6rem; }
+.info-page section + section { margin-top: 2rem; }
+.info-page details + details { border-top: 1px solid var(--line); }
+.info-page summary { font-size: 1.1rem; font-weight: 600; padding: 1rem 0; cursor: pointer; }
+.info-page summary::marker, .info-page details[open] summary { color: var(--teal); }
+.info-page details p { padding-bottom: 1.2rem; }
+.info-links { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1rem; justify-content: space-between; }
+#contactForm label { display: block; font-weight: 600; margin-bottom: .45rem; }
+#contactForm label:not(:first-child) { margin-top: 1.4rem; }
+#contactForm :is(input, select, textarea) {
+  display: block;
+  background: white;
+  color: var(--ink);
+  width: 100%;
+  min-height: 48px;
+  border-radius: .6rem;
+  border: 1px solid #95a6b8;
+  padding: .7rem;
+  font: inherit;
+  resize: vertical;
+}
+#contactForm p { margin-top: .45rem; color: var(--muted); }
+#contactForm button { background: var(--teal); color: white; margin-top: 1rem; width: 100%; }
+#contactForm button:hover { background: #055846; }
+#contactForm #contactStatus:not(:empty) { padding: 1rem; background: #edf5f7; color: var(--ink); border-radius: .6rem; }
